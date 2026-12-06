@@ -12,7 +12,7 @@
 
 3. [Linux 从零准备](#guide-getting-started-installation-linux)
 
-4. [安装 HA 并接入自己的小米设备](#guide-getting-started-installation-home-assistant)
+4. [通过 Miloco 接入米家设备](#guide-getting-started-installation-home-assistant)
 
 5. [准备摄像头与本地识别（可选）](#guide-getting-started-installation-camera)
 
@@ -70,7 +70,7 @@
 
 ## 1. 从零开始安装 Friday
 
-**本章目的：**帮你选好安装路线，知道接下来要准备哪些软件，以及每一步完成后能做什么。即使电脑还没有 Python、uv、Docker 或 Home Assistant，也可以从这里开始。
+**本章目的：**帮你选好安装路线，知道接下来要准备哪些软件，以及每一步完成后能做什么。即使电脑还没有 Python、uv 或 Miloco，也可以从这里开始。
 
 **为什么先看安装路线：**Friday 提供日常使用的家庭界面，真实设备由接入服务提供，摄像头与识别还需要另一组组件。先按自己的目标选择，才能分阶段得到可用结果：先打开示例，再连接设备，最后按需要增加摄像头和互动。
 
@@ -83,11 +83,11 @@
 | 你的目标 | 需要完成的章节 | 完成标志 |
 | --- | --- | --- |
 | 先体验页面 | 选择 macOS 或 Linux 章节，完成基础安装 | 8740 页面显示“示例家庭” |
-| 查看自己的设备 | 基础安装 → HA 与小米接入 → Friday 连接 | 显示自己的房间、设备和实际状态 |
+| 查看自己的设备 | 基础安装 → Miloco 与米家接入 → Friday 连接 | 显示自己的房间、设备和实际状态 |
 | 操作灯、窗帘等 | 设备接入 → 首次配置控制范围 | 目标控件可用，现场确认动作 |
 | 使用摄像头手势 | 上述步骤 → 摄像头与识别准备 → 手势教程 | 画面与关键点可见，规则有响应且设备实际执行 |
 
-**安装路线：**[macOS 从零准备](#guide-getting-started-installation-macos) · [Linux 从零准备](#guide-getting-started-installation-linux) → [HA 与小米接入](#guide-getting-started-installation-home-assistant) → [可选摄像头与识别](#guide-getting-started-installation-camera) → [启动、停止与日常维护](#guide-getting-started-installation-maintenance)。
+**安装路线：**[macOS 从零准备](#guide-getting-started-installation-macos) · [Linux 从零准备](#guide-getting-started-installation-linux) → [Miloco 与米家接入](#guide-getting-started-installation-home-assistant) → [可选摄像头与识别](#guide-getting-started-installation-camera) → [启动、停止与日常维护](#guide-getting-started-installation-maintenance)。
 
 ```mermaid
 flowchart TB
@@ -95,9 +95,9 @@ flowchart TB
   S --> L[Linux：终端、Git、uv、Python]
   M --> F[下载 Friday 并打开示例]
   L --> F
-  F --> H[已有 HA 直接复用；没有则安装]
-  H --> X[在 HA 内安装 Xiaomi Home 并登录]
-  X --> C[Friday 连接 HA 并读取自己的设备]
+  F --> H[复用已有 Miloco 或准备官方发行包]
+  H --> X[在 Miloco 绑定小米账号]
+  X --> C[Friday 读取米家设备和 MIoT 能力]
   C --> D[配置控制范围并验证目标设备]
   D -. 按需继续 .-> V[macOS 本地视觉、摄像头与手势]
 ```
@@ -106,9 +106,7 @@ flowchart TB
 
 | 能力 | macOS | Linux |
 | --- | --- | --- |
-| Friday Web、示例、HA 设备接入 | 本机 Python 环境 | 本机 Python；本文详述 Ubuntu / Debian |
-| 同机运行 HA Container | 先建立 Linux 虚拟机；本文使用 Colima | 直接使用 Linux Docker Engine |
-| 连接其他主机的 HA | 填写 Friday 主机可访问的地址 | 填写 Friday 主机可访问的地址 |
+| Friday Web、示例、米家设备接入 | 本机 Python 环境 | 本机 Python；本文详述 Ubuntu / Debian |
 | Miloco | 按发行包支持的系统与芯片选择 | 按发行包支持的系统与芯片选择 |
 | 当前原生人体、手部识别 | 需要 Apple Vision、兼容 SDK 与编译工具 | 当前这套原生入口不能直接运行，没有等价的 Linux 安装命令 |
 | 保护录像回看 | 另装媒体工具并配置录像来源 | 另装媒体工具并配置录像来源 |
@@ -131,18 +129,14 @@ flowchart TB
 | --- | --- | --- |
 | Git | 下载、记录源码版本 | 基础安装 |
 | uv、Python | 准备项目独立运行环境 | 基础安装 |
-| Docker Engine、Compose | 运行 HA 容器和读取容器配置 | 新建 HA |
-| Colima、Lima | 在 Mac 提供 Linux 容器主机 | Mac 单机运行 HA |
-| Home Assistant（HA） | 独立的家庭设备接入平台，管理房间、设备、状态和服务，供 Friday 连接 | 接入自己的家庭；已有 HA 可以复用 |
-| [Xiaomi Home 集成（ha_xiaomi_home）](https://github.com/XiaoMi/ha_xiaomi_home) | 安装在 HA 内，让 HA 登录小米账号并接入受支持的小米设备 | 通过 HA 接入小米设备 |
-| [Miloco（xiaomi-miloco）](https://github.com/XiaoMi/xiaomi-miloco) | 独立的小米智能家庭项目；本安装方案使用其账号绑定、摄像头与相关智能服务 | 选择 Miloco 摄像头或智能功能方案时 |
+| [Miloco（xiaomi-miloco）](https://github.com/XiaoMi/xiaomi-miloco) | 绑定小米账号并提供已授权的家庭、设备能力及可选摄像头服务 | 接入自己的米家设备时 |
 | Node.js | OpenClaw 使用的 JavaScript 运行环境 | 选择 OpenClaw 宿主方案时 |
 | OpenClaw 或 Hermes | Miloco 插件的宿主平台，按官方指南选择其中一种 | 选择对应 Miloco 插件方案时 |
 | 摄像头 SDK、Apple Vision、本地模型 | 视频连接、关键点与本地场景处理 | 兼容的本地识别方案 |
 | FFmpeg、ffprobe | 媒体处理与录像信息检查 | 保护回看等媒体能力 |
 | ARL、云端模型 | 可选智能任务 | 对应功能单独配置 |
 
-**本手册中的 Xiaomi Home 指 HA 内的 `ha_xiaomi_home` 集成，和 Miloco 是两个不同项目。** 查看家庭设备的接入链路是 **Friday → Home Assistant → Xiaomi Home 集成 → 小米设备**；这条链路无需先安装 Miloco。选择 Miloco 方案时，需要另外安装并在其页面完成账号绑定。HA 中的小米授权与 Miloco 的账号绑定分别保存，一边完成不代表另一边也已完成。
+设备目录来自 Miloco 已绑定的米家家庭。单个设备可读、可写及可通知的属性和动作取决于型号与账号授权。
 
 更多分工见[这些程序分别做什么](#guide-explanation-components)。
 
@@ -152,9 +146,8 @@ flowchart TB
 
 | 对象 | 本教程基线 / 来源 |
 | --- | --- |
-| Friday | [公开提交 b069e20](https://github.com/Geeprox/Friday/tree/b069e20584e4d68f4a7fb9b3731a2f35fc87d29e)及该提交的 `uv.lock` |
+| Friday | 含 `--mode miloco` 的 [Friday 源码](https://github.com/Geeprox/Friday)和同一版本的 `uv.lock` |
 | Python / uv | Python 3.12；示例使用 uv 0.13.6 的[官方安装器](https://docs.astral.sh/uv/getting-started/installation/) |
-| HA / Xiaomi Home | HA `2026.10.4`；[HA 章节的更新安装工具](#guide-getting-started-installation-home-assistant)固定 Xiaomi Home `v0.5.0` 及官方提交；旧公开源码自带工具仍固定旧版 |
 | Miloco | [固定发行版 v2026.10.16](https://github.com/XiaoMi/xiaomi-miloco/releases/tag/v2026.10.16)，按平台完整指南安装 |
 
 基础安装不会自动下载摄像头 SDK、模型、ARL，或替你配置设备控制范围。摄像头章节分别说明可执行的准备步骤和仍需匹配部署组件的部分；不会把某台电脑的私有启动器当作通用安装包。
@@ -162,7 +155,7 @@ flowchart TB
 ### 6. 每一阶段怎样算完成
 
 1. **示例可用**：明确显示“示例家庭”，能够查看模拟设备。
-2. **家庭接入**：HA 和 Friday 都能找到自己的目标设备，按各自统计口径核对数量。
+2. **家庭接入**：Miloco 和 Friday 都能找到自己的目标设备，按各自统计口径核对数量。
 3. **控制可用**：目标动作已开放，页面有回执，并由你观察设备实际执行。
 4. **识别可用**：真实画面持续更新、关键点可见；仍要单独验证手势触发。
 5. **可以日常使用**：知道如何停止、启动和备份，重启后核对真实来源与暂停状态。
@@ -175,22 +168,7 @@ flowchart TB
 
 ## 2. macOS 从零准备
 
-**本章目的：**在自己的 Mac 准备 Friday 的运行环境，下载程序并打开第一个示例页面。需要在同一台 Mac 新建 HA 时，再准备后半章的 Linux 容器环境。
-
-### 为什么需要这些工具
-
-Friday 的源码需要 Python 和依赖包才能运行。HA Container 则需要 Linux 容器主机，所以 Mac 的基础 Web 与 HA 容器环境分两段准备。
-
-| 组件 | 本章用它做什么 | 你为什么需要 |
-| --- | --- | --- |
-| Command Line Tools、Git | 提供源码下载工具；后续原生构建也会使用编译工具 | 取得指定版本的 Friday |
-| uv、Python | 为 Friday 创建独立运行环境并安装依赖 | 让 Web 服务能在自己的 Mac 启动 |
-| Colima、Lima | 在 Mac 运行 Linux 虚拟机 | 仅在这台 Mac 新建 HA Container 时使用 |
-| Docker 客户端、Compose | 管理虚拟机中的 HA 容器及其配置 | 创建并维护这套 HA 服务 |
-
-**完成标志：**浏览器可打开 Friday，并看到明确标记的“示例家庭”；选择本机新建 HA 时，Docker 服务端也应可用。
-
-**可以跳过什么：**已有可用 HA 的读者只需完成基础 Web，跳过本章的容器安装，转到[HA 与小米接入](#guide-getting-started-installation-home-assistant)。已有 Friday 服务可直接看[第一次打开](#guide-getting-started-quick-start)。
+安装 Git、uv 与 Python 后，可以在 Mac 上打开 Friday 示例。米家设备由 Miloco 接入，摄像头识别另需匹配本机架构的组件。
 
 ### 1. 查看电脑并打开终端
 
@@ -247,12 +225,11 @@ export PATH="$HOME/.local/bin:$PATH"
 mkdir -p "$HOME/friday-home"
 git clone https://github.com/Geeprox/Friday.git "$HOME/friday-home/Friday"
 cd "$HOME/friday-home/Friday"
-git switch --detach b069e20584e4d68f4a7fb9b3731a2f35fc87d29e
 UV_PYTHON=3.12 ./scripts/install-home.sh
 ./bin/home doctor
 ```
 
-**应看到：**依赖安装完成，doctor 返回状态信息，基础模式为 `simulator`。ARL、摄像头等可选能力未就绪，不阻止运行示例。`detached HEAD` 表示使用选定提交，不是安装失败。
+**应看到：**依赖安装完成，doctor 返回状态信息，基础模式为 `simulator`。ARL、摄像头等可选能力未就绪，不阻止运行示例。
 
 已有同名目录时不要重复 clone 或删除 `data/`，先看[安装人员维护参考](docs/maintenance/installation-maintenance.md)。
 
@@ -267,92 +244,23 @@ cd "$HOME/friday-home/Friday"
 
 ![示例设备页用于核对基础服务已启动](docs/assets/screenshots/friday-devices.jpg)
 
-只体验页面可到这里结束，继续[第一次打开](#guide-getting-started-quick-start)。已有 HA 可直接进入[家庭接入](#guide-getting-started-installation-home-assistant)。
+只体验页面可继续[第一次打开](#guide-getting-started-quick-start)。要读取自己的设备，进入[通过 Miloco 接入米家设备](#guide-getting-started-installation-home-assistant)。
 
-### 6. 没有 HA 时，准备 Linux 容器环境
-
-HA Container 使用 Linux Docker Engine。Mac 通过 Colima / Lima 提供 Linux 虚拟机，Docker 客户端负责向里面发送命令。[Colima 官方说明](https://github.com/abiosoft/colima/tree/v0.10.3)
-
-先执行 `command -v brew`。没有结果时，按 [Homebrew 官网](https://brew.sh/)安装，也可下载官方脚本后运行：
-
-```sh
-curl -fLsS https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o /tmp/friday-install-brew.sh
-/bin/bash /tmp/friday-install-brew.sh
-```
-
-按安装器末尾的 **Next steps** 设置环境，再打开新终端执行 `brew --version`。官网当前支持 macOS 15 及更新版本；较旧系统可按 [Colima 的其他安装方式](https://github.com/abiosoft/colima/blob/v0.10.3/docs/INSTALL.md)选择匹配发行包，或复用已有 / [Linux HA 主机](#guide-getting-started-installation-linux)。基础 Friday 不依赖 Homebrew。
-
-在 Homebrew 支持的系统上执行：
-
-```sh
-brew install colima docker docker-compose
-colima version
-docker --version
-docker-compose version
-```
-
-**应看到：**三个工具的版本。这一步尚未安装 HA 或完成账号接入。
-
-### 7. 让 Docker 找到 Compose
-
-若 `docker compose version` 已有结果，跳过本步；否则注册已安装的插件：
-
-```sh
-mkdir -p "$HOME/.docker/cli-plugins"
-if [ ! -e "$HOME/.docker/cli-plugins/docker-compose" ]; then
-  ln -s "$(command -v docker-compose)" "$HOME/.docker/cli-plugins/docker-compose"
-fi
-docker compose version
-```
-
-**应看到：**Compose 版本。若设置过 `DOCKER_CONFIG`，插件应放到该目录下的 `cli-plugins`，保留已有插件。[Homebrew Compose 说明](https://formulae.brew.sh/formula/docker-compose)
-
-### 8. 创建专用虚拟机并检查 Docker
-
-```sh
-colima start --profile friday-home --runtime docker --cpus 2 --memory 4 --disk 32 --mount "$HOME/friday-home:w"
-colima status --profile friday-home
-docker context show
-docker info
-```
-
-**应看到：**虚拟机运行，Docker 返回服务端信息。2 核、4 GiB 内存、32 GiB 虚拟磁盘是示例分配，可按负载调整，不是整机最低配置。可写挂载用于保存 HA 数据。
-
-有其他 Docker / Colima 实例时，核对当前 context 对应本教程的 `friday-home` 再操作。保持虚拟机运行，继续[安装 HA 与小米接入](#guide-getting-started-installation-home-assistant)。
-
-### 9. 常见安装问题
+### 6. 常见安装问题
 
 | 现象 | 下一步 |
 | --- | --- |
 | 找不到 uv | 核对安装器输出、`$HOME/.local/bin` 和当前终端的 PATH |
 | 下载中断或证书错误 | 检查系统时间、网络和代理，重试官方源或固定发行包；保留证书校验 |
-| Homebrew 不支持当前系统 | 采用 Colima 官方发行方式或已有 / Linux HA；基础 Friday 不依赖 Homebrew |
-| `docker info` 失败 | 先启动 Colima，检查 context，再看虚拟机日志和网络 |
-| HA 容器已启动，Mac 的 8123 仍打不开 | 按 [Mac 端口转发](#guide-getting-started-installation-home-assistant)处理 |
 | 8740 已占用 | 先确认是否已有 Friday；并行示例可用 `./bin/home serve --port 8741`，正式连接另核对回调地址 |
 
-**完成标准：**Friday 示例可打开；新建 HA 时，Colima 与 Docker 服务端也可用。摄像头另按[可选章节](#guide-getting-started-installation-camera)准备。
+**完成标准：**Friday 示例可打开。摄像头另按[可选章节](#guide-getting-started-installation-camera)准备。
 
 <a id="guide-getting-started-installation-linux"></a>
 
 ## 3. Linux 从零准备
 
-**本章目的：**在 Linux 桌面或服务器上安装并启动 Friday。需要在这台 Linux 新建 HA 时，再安装 Docker Engine 和 Compose，为下一章提供容器主机。
-
-### 为什么需要这些工具
-
-| 组件 | 本章用它做什么 | 你为什么需要 |
-| --- | --- | --- |
-| Git、下载工具 | 获取源码、安装器和依赖 | 从空环境取得需要的软件 |
-| uv、Python | 创建 Friday 的独立运行环境 | 按项目要求运行 Web，不依赖系统 Python 恰好符合版本 |
-| Docker Engine、Compose | 直接在 Linux 运行 HA 容器 | 仅在这台主机新建 HA 时使用 |
-| SSH 转发 | 在另一台电脑的浏览器访问本机监听的服务 | 无桌面或远程部署时，打开 Friday 和 HA 的页面 |
-
-Linux 可以直接运行 Docker Engine，无需再为 HA 额外创建一层 Mac 式虚拟机。**完成标志：**本机浏览器或 SSH 转发后的浏览器能打开 Friday 示例；选择新建 HA 时，Docker 服务端也可用。
-
-**适用范围：**命令示例针对 Ubuntu 22.04 / 24.04 / 26.04、Debian 12 / 13 的 64 位系统。其他发行版按其包管理器和 Docker 官方平台说明准备同等工具。Apple Vision 仍只适用于 macOS；配套开发预览提供 ONNX CPU 替代，但尚未完成全功能实机验收，详见[摄像头平台范围](#guide-getting-started-installation-camera)。
-
-**可以跳过什么：**已有可用 HA 时，跳过 Docker 安装；已有 Friday 时直接进入[家庭接入](#guide-getting-started-installation-home-assistant)或[日常使用](#guide-getting-started-quick-start)。
+在 Linux 主机上安装 Git、uv 和 Python 后，可运行 Friday 并打开示例。源码模式可直接运行。容器部署另需 Docker Engine 和 Compose。命令示例适用于 Ubuntu 和 Debian 的 64 位系统。
 
 ### 1. 打开终端，确认系统
 
@@ -401,12 +309,11 @@ nano 保存按 Control+O、回车，退出按 Control+X。
 mkdir -p "$HOME/friday-home"
 git clone https://github.com/Geeprox/Friday.git "$HOME/friday-home/Friday"
 cd "$HOME/friday-home/Friday"
-git switch --detach b069e20584e4d68f4a7fb9b3731a2f35fc87d29e
 UV_PYTHON=3.12 ./scripts/install-home.sh
 ./bin/home doctor
 ```
 
-**应看到：**基础依赖安装成功，doctor 的基础模式为 `simulator`。选定提交产生的 `detached HEAD` 是版本定位提示。已有目录时先看[安装人员维护参考](docs/maintenance/installation-maintenance.md)，不覆盖原数据。
+**应看到：**基础依赖安装成功，doctor 的基础模式为 `simulator`。已有目录时先看[安装人员维护参考](docs/maintenance/installation-maintenance.md)，不覆盖原数据。
 
 启动：
 
@@ -421,16 +328,16 @@ UV_PYTHON=3.12 ./scripts/install-home.sh
 Friday 默认只监听 Linux 主机自己的 `127.0.0.1`。已有 SSH 连接时，可在你的浏览器电脑另开终端建立转发：
 
 ```sh
-ssh -N -L 8740:127.0.0.1:8740 -L 8123:127.0.0.1:8123 user@192.0.2.10
+ssh -N -L 8740:127.0.0.1:8740 user@192.0.2.10
 ```
 
-将 `user@192.0.2.10` 换成自己的 SSH 用户和 Linux 主机地址；这是文档示例地址。保持转发终端运行，再在浏览器电脑打开 `http://127.0.0.1:8740/`。8123 的转发供稍后的 HA 使用。
+将 `user@192.0.2.10` 换成自己的 SSH 用户和 Linux 主机地址；这是文档示例地址。保持转发终端运行，再在浏览器电脑打开 `http://127.0.0.1:8740/`。
 
 **应看到：**与 Linux 本机相同的 Friday 页面。正式账号连接使用默认端口，以便和当前版本的本机回调一致。直接把 Linux 的内网 IP 拼到 8740 后面，不能替代这个转发。
 
-### 6. 需要新 HA 时，安装 Docker Engine
+### 6. 使用容器部署时准备 Docker Engine
 
-已有可用 HA 可跳过本节，直接进入[HA 与小米接入](#guide-getting-started-installation-home-assistant)。已有 Docker 时先运行 `sudo docker info` 和 `sudo docker compose version`，两项成功即可复用。
+源码部署可直接进入[通过 Miloco 接入米家设备](#guide-getting-started-installation-home-assistant)。已有 Docker 时先运行 `sudo docker info` 和 `sudo docker compose version`，两项成功即可复用。
 
 全新 Ubuntu / Debian 按下面步骤添加 Docker 官方软件源。先准备保存签名密钥的目录：
 
@@ -483,7 +390,7 @@ sudo docker compose version
 | 依赖下载失败 | 检查网络、时间、证书与包源；保留报错，不把软件源错误当成账号错误 |
 | 想在 Linux 执行原生手势编译 | 不运行 Apple Vision 编译；候选版本使用 ONNX CPU，见[摄像头平台范围](#guide-getting-started-installation-camera) |
 
-**完成标准：**示例页面可打开；需要新 HA 时 Docker Engine、Compose 也已就绪。继续[安装 HA 与小米接入](#guide-getting-started-installation-home-assistant)。
+**完成标准：**示例页面可打开；容器部署额外核对 Docker Engine 和 Compose 已就绪。继续[通过 Miloco 接入米家设备](#guide-getting-started-installation-home-assistant)。
 
 ### CPU 识别与 ARL 开发预览
 
@@ -575,199 +482,43 @@ Xiaomi 智能家庭屏 Mini 可以采用“播放文本”：Friday 在 Docker �
 
 <a id="guide-getting-started-installation-home-assistant"></a>
 
-## 4. 安装 HA 并接入自己的小米设备
+## 4. 通过 Miloco 接入米家设备
 
-**本章目的：**把自己在米家中使用的设备接入 Friday，让 Friday 能显示真实房间、设备和状态。你将新建或复用 Home Assistant，在其中接入小米设备，再授权 Friday 读取这份家庭清单。
+当前源码使用小米官方 Miloco 读取已绑定家庭的设备和能力。示例家庭可独立运行。已有 Miloco 的主机可直接检查账号和设备目录。
 
-### 为什么需要 HA 和 Xiaomi Home
+### 1. 准备官方安装器
 
-本教程使用 HA 作为 Friday 的设备接入平台。米家手机应用已经能控制设备，并不表示 Friday 已经获得这些设备和状态；需要先建立下面这条接入链路。
-
-| 组件 | 它是什么 | 本章为什么需要 |
-| --- | --- | --- |
-| Friday | 你日常打开的家庭界面 | 从 HA 读取房间、设备和状态，并提供使用入口 |
-| Home Assistant（HA） | 独立运行的家庭设备平台 | 汇集设备和房间，向 Friday 提供统一的状态与服务 |
-| Xiaomi Home（ha_xiaomi_home） | 安装在 HA 内的小米设备集成 | 让 HA 登录你的小米账号，接入所选家庭中受支持的设备 |
-
-```mermaid
-flowchart LR
-  F[Friday 家庭界面] --> H[Home Assistant 设备平台]
-  H --> X[Xiaomi Home 小米集成]
-  X --> D[自己的小米设备]
-```
-
-你会分别完成两项授权：**Xiaomi Home 登录小米账号，把设备接入 HA；Friday 登录 HA，读取已接入的家庭。** 它们有各自的页面和保存记录。
-
-这条设备接入路线无需先安装 Miloco。Miloco 是独立项目，选择其摄像头或智能功能时，再按[可选摄像头章节](#guide-getting-started-installation-camera)准备。
-
-**适用与跳过：**
-
-- 还没有 HA：从第 1 步开始。
-- 已有 HA，但尚未接入小米设备：按第 3 步说明在原实例安装集成，再完成第 5 步。
-- HA 已能看到目标设备：直接进入第 6 步。其他品牌设备通过各自的 HA 集成接入后，也从这里继续。
-- 只体验示例：可跳过本章。
-
-**开始前：**已经完成 [macOS](#guide-getting-started-installation-macos)或 [Linux](#guide-getting-started-installation-linux)基础安装。新建 HA 时，Docker 服务端及 Compose 检查成功。
-
-**完成标志：**HA 和 Friday 都能找到自己的目标设备，且 Friday 显示真实家庭来源。需要发送设备动作时，再按第 7 步配置控制范围并现场验证。
-
-### 1. 准备持久化配置
-
-在 Friday 安装电脑的终端执行：
+在 Friday 源码目录运行以下命令。先确认 `plan` 输出的 Miloco 目标版本为 `v2026.10.16`。
 
 ```sh
-cd "$HOME/friday-home/Friday"
-.venv/bin/python scripts/setup-dependencies.py plan
-.venv/bin/python scripts/setup-dependencies.py prepare
+python3 scripts/setup-dependencies.py plan
+python3 scripts/setup-dependencies.py prepare
 ```
 
-**应看到：**plan 列出当前工具，prepare 返回 `prepared: true`、`services_started: false`。它创建 `data/deployment/compose.yaml`、`.env` 和所需私有目录，还没有启动 HA。
+`prepare` 从小米官方发行版下载安装器，核对大小与 SHA-256，返回 `data/deployment/miloco/v2026.10.16/install.sh`。这一步只准备文件。已经取得官方文件时，可通过 `prepare --installer /path/to/install.sh` 离线复核。
 
-已有这些文件时不要重复 prepare；先检查是否属于已有部署。HA 数据以后保存在 `data/deployment/homeassistant`，容器里对应 `/config`，重建容器不会替你重新创建账号。
+手册附带的[依赖准备脚本](docs/assets/scripts/setup-dependencies.py)与源码同版。单独下载时，将[脚本许可证](docs/assets/scripts/FRIDAY-SCRIPT-LICENSE.txt)、[校验清单](docs/assets/scripts/SETUP-SHA256SUMS)和脚本放在同一目录。用 macOS 的 `shasum -a 256 -c SETUP-SHA256SUMS` 或 Linux 的 `sha256sum -c SETUP-SHA256SUMS` 核对，再运行 `python3 setup-dependencies.py prepare --project /path/to/Friday`。
 
-### 2. 设置自己的时区
+### 2. 安装并绑定小米账号
+
+根据主机和实际宿主选择 OpenClaw 或 Hermes。已有可用的同版本安装可以复用。以下为 OpenClaw 的新装准备阶段。[小米官方平台指南](https://github.com/XiaoMi/xiaomi-miloco/blob/v2026.10.16/scripts/install-guide.md)
 
 ```sh
-nano data/deployment/.env
+./scripts/install-miloco.sh data/deployment/miloco/v2026.10.16/install.sh --agent-platform=openclaw --agent-prepare
 ```
 
-将 `TZ=UTC` 改为自己的 IANA 时区，例如 `TZ=Asia/Shanghai`、`TZ=Europe/Berlin`。保存按 Control+O、回车，退出按 Control+X。
+按安装器输出进入本机 Miloco 页面，完成小米账号绑定。按所选平台指南补齐 `--agent-finish` 所需参数。Linux 的后台维护依赖当前用户的 systemd 服务。查阅离线指南时，`python3 scripts/setup-dependencies.py miloco-source` 返回与发行标签匹配的源码目录。
 
-**应看到：**文件只保留所选时区配置。错误时区会影响时间显示和自动化时间判断。
+### 3. 核对设备与权限
 
-### 3. 把 Xiaomi Home 安装到 HA 内
-
-本教程现在使用 **Xiaomi Home v0.5.0**。当前 Friday 安装基线已包含更新的安装器；下方同时提供同内容的独立下载工具，便于沿用较早 Friday 版本的用户升级集成。工具只安装集成；小米登录仍在 HA 官方页面完成。
-
-#### 下载安装工具
+在 Miloco 的授权家庭中找到目标设备。同一型号的不同设备仍各有自己的标识。进入 Friday 的「米家设备」查看可读状态和可用操作。也可在源码目录使用只读入口。
 
 ```sh
-mkdir -p "$HOME/friday-home/service-tools"
-cd "$HOME/friday-home/service-tools"
-friday_setup_url="https://lijunfeng722.github.io/friday-user-guide/assets/scripts"
-for friday_setup_file in setup-dependencies.py FRIDAY-SCRIPT-LICENSE.txt SETUP-SHA256SUMS; do
-  curl -fL "$friday_setup_url/$friday_setup_file" -o "$friday_setup_file"
-done
+./bin/home --mode miloco snapshot
+./bin/home --mode miloco serve
 ```
 
-macOS 校验下载内容：
-
-```sh
-shasum -a 256 -c SETUP-SHA256SUMS
-```
-
-Linux 校验下载内容：
-
-```sh
-sha256sum -c SETUP-SHA256SUMS
-```
-
-**应看到：**安装工具和许可证均显示 `OK`。也可分别下载[安装工具](docs/assets/scripts/setup-dependencies.py)、[许可证](docs/assets/scripts/FRIDAY-SCRIPT-LICENSE.txt)和[校验清单](docs/assets/scripts/SETUP-SHA256SUMS)。
-
-#### 首次安装集成
-
-```sh
-cd "$HOME/friday-home/Friday"
-.venv/bin/python "$HOME/friday-home/service-tools/setup-dependencies.py" xiaomi-home --project "$PWD"
-```
-
-**应看到：**`installed: true`、`version: v0.5.0`，并提示需要 HA 重启和账号登录。工具校验官方固定提交 `75b3acb6325a3a8d295688b13904737d6738a6a5`；集成位于 `data/deployment/homeassistant/custom_components/xiaomi_home`。它是 HA 内部集成，不是另一个独立 Web 服务。
-
-已有集成时，脚本会拒绝覆盖；按[已有集成升级步骤](docs/maintenance/installation-maintenance.md#已有-xiaomi-home-怎样升级)维护。对其他方式安装的 HA，要将集成安装到该实例实际使用的 `/config/custom_components`，不能把本教程新目录当作原实例配置。[Xiaomi Home 官方安装说明](https://github.com/XiaoMi/ha_xiaomi_home/tree/v0.5.0)
-
-### 4. 启动 HA 并检查页面
-
-#### macOS
-
-确认 Colima 的专用实例运行后执行：
-
-```sh
-docker compose --project-name friday-home --file data/deployment/compose.yaml --env-file data/deployment/.env up -d
-docker compose --project-name friday-home --file data/deployment/compose.yaml --env-file data/deployment/.env ps
-```
-
-#### Linux
-
-```sh
-sudo docker compose --project-name friday-home --file data/deployment/compose.yaml --env-file data/deployment/.env up -d
-sudo docker compose --project-name friday-home --file data/deployment/compose.yaml --env-file data/deployment/.env ps
-```
-
-**应看到：**homeassistant 服务运行。首次拉取镜像和初始化需要等待。该 Compose 使用固定 HA 镜像和 Linux host network；没有自动配置 USB、蓝牙或 Zigbee 适配器。[HA Container 官方说明](https://www.home-assistant.io/installation/linux/)
-
-在 HA 所在主机，或已经建立对应端口转发的浏览器电脑，打开 [HA 本机入口](http://127.0.0.1:8123/)。按页面创建自己的管理员、设置家庭位置与时区，直到进入 HA 主界面。密码和验证码只填在页面。
-
-#### Mac 的 8123 打不开时
-
-先检查容器仍在运行。Colima 自动转发没有生效、而虚拟机内 HA 可用时，可以在 Mac 新开终端建立仅本机转发：
-
-```sh
-umask 077
-colima ssh-config --profile friday-home > "$HOME/friday-home/ha-ssh.config"
-friday_ssh_host="$(awk '$1 == "Host" {print $2; exit}' "$HOME/friday-home/ha-ssh.config")"
-ssh -F "$HOME/friday-home/ha-ssh.config" -o ExitOnForwardFailure=yes -N -L 127.0.0.1:8123:127.0.0.1:8123 "$friday_ssh_host"
-```
-
-保持这个终端运行，再打开 8123。端口已经被占用时先核对现有转发，不反复启动。此配置文件由你自己的 Colima 生成，不需要填写作者电脑的 SSH 路径。
-
-Linux 远程主机使用 [Linux 章节的 SSH 转发](#guide-getting-started-installation-linux)。HA 地址需同时能被 Friday 所在主机访问；不在同一主机时，使用该 HA 的实际可达地址。
-
-### 5. 在 HA 完成小米登录与设备选择
-
-1. 在 HA 打开“设置 → 设备与服务 → 添加集成”。
-2. 搜索 Xiaomi Home，阅读集成提示，选择自己的区域。
-3. 打开其小米官方授权页，登录自己的账号并确认授权。
-4. 回到 HA，选择需要接入的家庭和设备，完成后续页面。
-5. 在 HA 集成页查找目标设备，查看房间和状态。
-
-新增集成文件后搜索不到 Xiaomi Home，先重启本教程的 homeassistant 服务，再刷新浏览器。不要把 Miloco 登录当作这一步已经完成。
-
-#### 小米确认授权后返回失败
-
-检查授权回调使用的主机名，当前固定集成通常使用 `homeassistant.local:8123`。先在**进行登录的浏览器电脑**打开 `http://homeassistant.local:8123/`；它也应能打开同一台 HA。
-
-如果这个名字不能解析或指向另一台机器，先修复本地域名 / mDNS，再重新发起授权。不要修改授权链接里的 state 或把含授权码的完整回调地址发给别人。
-
-对于 HA 就在本机 8123、或通过上述 SSH 转发访问本机 8123 的情况，可由这台浏览器电脑的管理员在 hosts 文件中将该名称指向本机：
-
-```sh
-sudo nano /etc/hosts
-```
-
-在确认没有另一台同名 HA 后，添加单独一行并保存：
-
-```text
-127.0.0.1 homeassistant.local
-```
-
-再次访问该名称，能打开正确 HA 后才重试授权。若 HA 通过其他主机地址访问，应由自己的网络配置将这个名字指向那台 HA 的可达地址；不要照抄 loopback 映射。以后撤销本机映射时，只移除自己新增的这一行。
-
-### 6. 让 Friday 读取自己的家庭
-
-保持 HA 运行，重新打开 Friday 的“连接”：
-
-1. 点击“查找并连接”；多个结果时选自己的 HA。
-2. 没发现时点击“填写地址”，输入完整可达地址。
-3. 在 HA 官方登录页面完成 Friday 的授权。
-4. 返回 Friday，点击“连接并读取设备”。
-
-![Friday 家庭连接向导，摄像头被单独列为可选项](docs/assets/screenshots/friday-settings.jpg)
-
-**应看到：**“家庭已连接”，设备页出现自己的设备。设备数量按当前家庭决定，不以示例截图的数量为标准。一个设备的多个实体也不是多台设备。详细操作见[连接自己的家](#guide-getting-started-connect-home)。
-
-基础源码入口重启后可能仍从示例模式启动；已有授权与当前来源分别判断。重新进入连接页读取家庭，或使用部署版本提供的已配置来源启动器，再确认顶部状态；不需要因此反复删除账号授权。
-
-### 7. 首次开放设备控制范围
-
-读取设备完成后，可以先只查看状态。首次控制需要本机操作员根据自己的 HA 实例、实体标识和设备能力配置允许范围；这是一项部署设置，不是每次使用都要逐台重新登录。
-
-当前界面可以暂停 / 恢复已有范围，但没有替代首次范围文件配置。源码 Web 默认使用 `data/homeplane/action-authority.json`；桌面部署的私有目录不同，应按其构建说明确认。
-
-配置时核对：HA 地址与实例标识、允许的操作、明确的实体列表、是否启用及有效期。只开放准备使用的设备，不复制其他家庭的标识。文件格式以所选版本的 [HomeDeviceAuthority 契约](https://github.com/Geeprox/Friday/blob/b069e20584e4d68f4a7fb9b3731a2f35fc87d29e/homeplane/action_contracts.py)及[控制授权说明](https://github.com/Geeprox/Friday/blob/b069e20584e4d68f4a7fb9b3731a2f35fc87d29e/docs/deployment.md#6-设备控制权限)为准；配置完成后重新连接并核对候选目标。
-
-先用一个选定设备验证：检查目标和动作 → 明确执行 → 看页面回执 → 观察设备实际变化。有记录并不替代现场确认。之后可继续[设备操作](#guide-guides-devices)或[摄像头与识别准备](#guide-getting-started-installation-camera)。
-
-**完成标准：**HA、Friday 都能找到自己的目标，来源明确；需要控制时，相应动作范围已配置并由你确认实际效果。
+运行服务后在本机打开 Friday。按设备型号开放的 MIoT 规格核对可读属性、可写属性、通知和动作。仅能看到目录时，继续核对目标设备的实际读回值。设备物理效果另行验收。[连接自己的家](#guide-getting-started-connect-home)
 
 <a id="guide-getting-started-installation-camera"></a>
 
@@ -785,7 +536,7 @@ sudo nano /etc/hosts
 
 三部分分别配置和验收：先确认画面，再看识别结果，最后验证规则和真实设备效果。Miloco 能播放视频后，仍需准备 Friday 的识别环境；看到骨架后，也要核对规则和控制范围。
 
-**适用与跳过：**需要摄像头或手势的读者继续；只查看或操作 HA 设备时可跳过。已经接通的用户直接看[摄像头使用指南](#guide-guides-cameras)。
+**适用与跳过：**需要摄像头或手势的读者继续；只查看或操作米家设备时可跳过。已经接通的用户直接看[摄像头使用指南](#guide-guides-cameras)。
 
 **开始前与完成标志：**先让摄像头在官方应用中正常工作；本章按阶段核对安装、登录、画面、识别和动作效果。完整识别还需要所选部署版本提供摄像头注册与后台启动组件，具体见第 7 步。
 
@@ -795,7 +546,7 @@ sudo nano /etc/hosts
 | --- | --- | --- |
 | 安装 Miloco、绑定账号、查看支持的摄像头 | 选择官方支持的系统与芯片包 | 选择官方支持的架构包 |
 | Friday 原生人体、手部识别 | 需要 Apple Vision、匹配 SDK、模型与后台装配 | Apple Vision 不适用；候选 ONNX CPU 替代见 [Linux 开发预览](#guide-getting-started-installation-linux)，尚未完成实机验收 |
-| 普通 HA 设备控制 | 完成家庭接入和控制范围配置即可 | 完成家庭接入和控制范围配置即可 |
+| 米家设备控制 | 完成家庭接入和控制范围配置即可 | 完成家庭接入和控制范围配置即可 |
 
 摄像头画面正常，不表示 Friday 已具备识别环境；识别可见，也不表示规则已允许执行。Intel Mac 如没有匹配的 SDK 发行包，同样不能使用 arm64 包替代。
 
@@ -803,7 +554,7 @@ sudo nano /etc/hosts
 
 在米家或摄像头官方应用确认：目标属于自己的账号、设备在线、镜头已由你主动打开、画面能播放。记下目标名称供本机选择，不将设备标识或家庭画面放进公开仓库。
 
-HA 的 Xiaomi Home 登录与 Miloco 的小米绑定各自保存授权，一边完成不能代替另一边。普通本地手势不要求先购买云端模型服务。
+已有 Miloco 账号绑定可复用，摄像头的型号、权限和视频连接须分别核对。普通本地手势不要求先购买云端模型服务。
 
 ### 2. 准备 Miloco 的插件宿主
 
@@ -869,8 +620,8 @@ openclaw gateway status
 先阅读[固定版本平台选择入口](https://github.com/XiaoMi/xiaomi-miloco/blob/v2026.10.16/scripts/install-guide.md)，确认选择 OpenClaw 路线。下载该版本官方安装器，在 Friday 源码根目录通过 Friday 安装入口执行它。Linux 需要运行 systemd 用户服务：
 
 ```sh
-curl -fLsS https://github.com/XiaoMi/xiaomi-miloco/releases/download/v2026.10.16/install.sh -o /tmp/friday-install-miloco.sh
-./scripts/install-miloco.sh /tmp/friday-install-miloco.sh --agent-prepare
+python3 scripts/setup-dependencies.py prepare
+./scripts/install-miloco.sh data/deployment/miloco/v2026.10.16/install.sh --agent-platform=openclaw --agent-prepare
 ```
 
 **应看到：**环境准备、核心包和服务状态结果，或明确的失败步骤。安装器可能准备自己的 Python 和依赖，这不需要把 Friday 的 Python 3.12 替换掉。系统出现本地网络权限提示时，按自己要使用的本地设备功能选择。
@@ -880,7 +631,7 @@ curl -fLsS https://github.com/XiaoMi/xiaomi-miloco/releases/download/v2026.10.16
 账号绑定后，按同版本平台指南完成剩余安装：
 
 ```sh
-./scripts/install-miloco.sh /tmp/friday-install-miloco.sh --agent-finish
+./scripts/install-miloco.sh data/deployment/miloco/v2026.10.16/install.sh --agent-platform=openclaw --agent-finish
 openclaw gateway restart
 miloco-cli service status
 miloco-cli device list
@@ -948,7 +699,7 @@ xcrun --find clang
 | 本机查看和控制配置 | 私有密钥、页面 origin、查看地址和端口，文件权限受限 |
 | 一致的运行目录 | 安装、构建、模型、私有配置、主进程与 worker 读取同一目录 |
 | 后台启动 | 所选入口启用 supervisor、真实家庭来源和识别策略，并恢复已保存的暂停状态 |
-| 设备控制范围 | 与自己的 HA 实例和选定设备绑定；不因打开摄像头自动扩大 |
+| 设备控制范围 | 与自己的米家来源和选定设备绑定；不因打开摄像头自动扩大 |
 
 使用部署版本提供的正式注册、启动入口。没有这些入口或匹配组件时，先停在准备阶段，把缺项交给部署维护者；不要复制别人的私有 JSON 或猜测设备属性。基础 CLI 没有一个“安装全部识别环境”的通用开关，手册也不会把某台电脑的私有修复脚本当作公开安装器。
 
@@ -980,7 +731,7 @@ xcrun --find clang
 
 关掉 Codex 或浏览器，Miloco 仍会在后台续期和重试。电脑需要开机，Miloco 服务需要保持运行。新摄像头沿用所属账号的授权。
 
-临时断网后可等待自动重试。出现「Miloco 摄像头需要重新登录」时，打开自己的 Miloco 页面，使用原米家账号重新绑定，把授权码只填回 Miloco。Mac 可在系统设置中允许本机通知，Linux 桌面使用系统通知。无桌面 Linux 可以配置 Home Assistant 的持久通知；也可以远程打开 Miloco 页面查看账号状态。具体安装和提醒配置见 [Friday 部署说明](https://github.com/Geeprox/Friday/blob/main/docs/deployment.md)。
+临时断网后可等待自动重试。出现「Miloco 摄像头需要重新登录」时，打开自己的 Miloco 页面，使用原米家账号重新绑定，把授权码只填回 Miloco。Mac 可在系统设置中允许本机通知，Linux 桌面使用系统通知。无桌面 Linux 可在 Miloco 页面查看账号状态。具体安装和提醒配置见 [Friday 部署说明](https://github.com/Geeprox/Friday/blob/main/docs/deployment.md)。
 
 <a id="guide-getting-started-installation-maintenance"></a>
 
@@ -1062,7 +813,7 @@ macOS 如果已有“优雅停止.command”或“重新启动.command”，双�
 
 ### 4. 需要自己的家庭时再连接
 
-打开“连接”，按“连接 Home Assistant → 让 Friday 读取你的家”完成必要步骤。摄像头与互动是可选项，可以稍后配置。
+按[连接自己的家](#guide-getting-started-connect-home)使用 Miloco 模式，在「米家设备」查看自己的家庭。摄像头与互动是可选项，可以稍后配置。
 
 ### 5. 确认你已完成
 
@@ -1074,45 +825,31 @@ macOS 如果已有“优雅停止.command”或“重新启动.command”，双�
 
 ## 8. 连接自己的家
 
-把已经接入 Home Assistant 的家庭设备显示到 Friday。连接过程先读取房间和设备，不会替你执行开关动作。
+在 [Miloco 完成账号绑定](#guide-getting-started-installation-home-assistant)后，先确认它列出的家庭、房间和设备属于你选择的账号。
 
-**开始前：**你已有可打开的 Home Assistant，并已在里面添加所需设备。没有服务时，先按[安装 HA 与小米接入](#guide-getting-started-installation-home-assistant)准备；Mac 和 Linux 的容器环境分别在安装章节说明。
+### 读取设备
 
-### 先分清三个位置
+在包含 Miloco 模式的 Friday 源码目录运行以下命令。
 
-| 在哪里操作 | 负责什么 |
-| --- | --- |
-| Home Assistant | 接入设备和集成，管理真实家庭清单 |
-| HA 里的 Xiaomi Home 集成 | 登录小米账号，选择家庭与设备 |
-| Friday 的连接页 | 授权 Friday 读取 HA，并查看当前连接情况 |
+```sh
+./bin/home --mode miloco snapshot
+```
 
-**XiaoMi/ha_xiaomi_home 装在 HA 内部，是集成，不是另一套需要独立启动的服务。** Miloco 可用于其摄像头与智能功能，但不是 HA 小米登录的前置条件。详见[各程序的分工](#guide-explanation-components)。
+快照读取已授权的设备和当前状态。如果设备已列出但属性没有返回值，检查设备是否在线、该属性是否可读和当前账号权限。用房间和设备标识核对同名设备。
 
-### 1. 先在 HA 接入小米设备
+### 在界面检查
 
-在 HA 的“设置 → 设备与服务 → 添加集成”进入 Xiaomi Home，按官方页面完成区域、登录、家庭和设备选择。密码、验证码和授权结果只填在对应页面。
+```sh
+./bin/home --mode miloco serve
+```
 
-完成后，在 HA 集成页核对是否已经出现目标设备。一个物理设备可能对应多个状态项目，设备数与实体数不必相同。
+打开 Friday 的家庭连接页面。在「打开 Miloco 控制台」完成绑定，返回后选择「连接并读取设备」。
 
-### 2. 在 Friday 查找并连接
+![Miloco 账号绑定和读取按钮的合成页面](docs/assets/screenshots/friday-miloco-setup.png)
 
-打开“连接”，点击“查找并连接”。找到多个地址时选自己的 HA；未找到时点击“填写地址”，填写浏览器可以打开的完整 HA 地址。
+进入「米家设备」。选择目标设备，查看其 MIoT 规格开放的状态与操作。查看状态、发送控制以及现场确认设备响应是三个独立步骤。新发现的设备依照本机设置的操作范围执行。
 
-![新版家庭连接向导，摄像头明确标为可选](docs/assets/screenshots/friday-settings.jpg)
-
-### 3. 完成登录，再读取家庭
-
-在 HA 官方登录页完成授权，返回 Friday 后点击“连接并读取设备”。看到“家庭已连接”及自己的房间、设备后，读取接入完成。
-
-服务离线时，先检查地址和服务状态再重试。不要反复删除已有授权，也不要把授权结果复制到聊天或文档仓库。
-
-### 4. 分别检查控制和摄像头
-
-“只读”时仍可查看设备。首次开放设备操作范围需要本机配置；这不等于每次都要逐台登录。现有范围可以暂停或恢复，新设备不会因被发现就自动获得控制权。
-
-摄像头接入、画面识别与设备控制需要分别准备。完成读取后，可继续[设备操作](#guide-guides-devices)或[摄像头与识别](#guide-guides-cameras)。
-
-**完成标准：**Friday 显示家庭已连接，能在设备页找到自己的目标。**有设备但按钮不可用：**查[只读与权限](#guide-troubleshooting-faq)。
+摄像头、画面识别与设备控制各有独立组件。继续查看[设备操作](#guide-guides-devices)或[摄像头与识别](#guide-guides-cameras)。
 
 <a id="guide-guides-devices"></a>
 
@@ -2077,12 +1814,11 @@ Friday 是你日常打开的家庭界面。其他程序提供设备接入、摄�
 ```mermaid
 flowchart TB
   U[家庭用户] --> F[Friday：设备、互动、回看]
-  F --> H[Home Assistant：设备和房间]
-  H --> X[Xiaomi Home：安装在 HA 内的集成]
-  X --> D[小米家庭设备]
+  F --> M[Miloco：账号、家庭和 MIoT 设备能力]
+  M --> D[米家设备]
   F --> V[Friday 本地视觉：人体和手势]
   V --> C[摄像头媒体连接与原生 SDK]
-  M[Miloco：小米授权和摄像头智能服务] -. 按需配合 .-> C
+  M -. 摄像头授权 .-> C
   F -. 可选智能任务 .-> A[ARL：共享智能运行服务]
   F -. 配置后回看 .-> N[NAS：家庭录像]
 ```
@@ -2095,7 +1831,7 @@ flowchart TB
 
 ### 为什么设备数不相同
 
-Miloco、HA 和 Friday 读取或展示的范围可能不同；一个设备还有多个状态项目。新版 Friday 会保留只读和暂不可用的设备；仍需看清统计的是物理设备、状态项目还是可控制目标。
+Miloco 和 Friday 读取或展示的范围可能不同；一个设备还有多个状态项目。新版 Friday 会保留只读和暂不可用的设备；仍需看清统计的是物理设备、状态项目还是可控制目标。
 
 ### 为什么要区分连接和控制
 
@@ -2233,7 +1969,7 @@ ARL 为应用提供共享智能运行服务。日常家庭操作仍从 Friday �
 
 ### Q01. 我每天应该打开哪个页面？
 
-主要打开 Friday。添加集成或核对家庭清单时进入 Home Assistant；检查小米摄像头相关服务时再进入 Miloco，不必每天在三个页面重复登录。
+日常使用 Friday。绑定小米账号、核对授权家庭清单或检查摄像头服务时打开 Miloco。
 
 ### Q02. 网页打不开，第一步做什么？
 
@@ -2247,13 +1983,13 @@ ARL 为应用提供共享智能运行服务。日常家庭操作仍从 Friday �
 
 它们支持和展示的范围不同；同一物理设备还有多个状态项目。新版 Friday 会保留只读和暂不可用设备。核对时先确认统计的是设备、状态项目还是可控制目标。
 
-### Q05. Xiaomi Home 要单独启动吗？
+### Q05. 米家设备由哪个服务接入？
 
-不用作为独立服务启动。它安装在 Home Assistant 内部，在 HA 的设备与服务里完成设置。Miloco 不是 HA 小米登录的前置条件。
+Miloco 管理小米账号绑定和授权设备目录。按[米家接入](#guide-getting-started-installation-home-assistant)准备并核对可读状态。
 
 ### Q06. 小米授权后报错，需要重新安装吗？
 
-先回原 HA 页面看看是否已经进入家庭和设备选择。仍未完成时，记录错误页面与时间再排查；不要先删除已有家庭或把授权结果发到聊天。
+先回 Miloco 页面查看账号绑定和已授权设备。仍未完成时，记录错误页面与时间再排查；不要先删除已有家庭或把授权结果发到聊天。
 
 ### Q07. 显示只读时能做什么？
 
@@ -2489,7 +2225,7 @@ ARL · Codex 使用原共享运行服务。选择 OpenAI API 时，Friday 需要
 
 ### 没有 Mac 或独立显卡，能使用整套功能吗？
 
-基础 Web 与 HA 控制可在 Linux 运行。新的 x86_64 CPU 候选代码提供人体/手势、语音、云台与自动跟踪、KTV 人声分离和 ARL 本机服务设置，无需独立显卡。Apple 专属服务不支持。代码尚未包含在稳定发布版，真实设备动作、识别质量与 CPU 性能仍须实机验收。重型视觉复核有额外内存要求和超时限制。见 [Linux 的 CPU 预览范围](#guide-getting-started-installation-linux)。
+基础 Web 与米家设备接入可在 Linux 运行。新的 x86_64 CPU 候选代码提供人体/手势、语音、云台与自动跟踪、KTV 人声分离和 ARL 本机服务设置，无需独立显卡。Apple 专属服务不支持。代码尚未包含在稳定发布版，真实设备动作、识别质量与 CPU 性能仍须实机验收。重型视觉复核有额外内存要求和超时限制。见 [Linux 的 CPU 预览范围](#guide-getting-started-installation-linux)。
 
 <a id="guide-"></a>
 

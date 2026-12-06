@@ -12,7 +12,7 @@
 
 三部分分别配置和验收：先确认画面，再看识别结果，最后验证规则和真实设备效果。Miloco 能播放视频后，仍需准备 Friday 的识别环境；看到骨架后，也要核对规则和控制范围。
 
-**适用与跳过：**需要摄像头或手势的读者继续；只查看或操作 HA 设备时可跳过。已经接通的用户直接看[摄像头使用指南](../guides/cameras.md)。
+**适用与跳过：**需要摄像头或手势的读者继续；只查看或操作米家设备时可跳过。已经接通的用户直接看[摄像头使用指南](../guides/cameras.md)。
 
 **开始前与完成标志：**先让摄像头在官方应用中正常工作；本章按阶段核对安装、登录、画面、识别和动作效果。完整识别还需要所选部署版本提供摄像头注册与后台启动组件，具体见第 7 步。
 
@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | 安装 Miloco、绑定账号、查看支持的摄像头 | 选择官方支持的系统与芯片包 | 选择官方支持的架构包 |
 | Friday 原生人体、手部识别 | 需要 Apple Vision、匹配 SDK、模型与后台装配 | Apple Vision 不适用；候选 ONNX CPU 替代见 [Linux 开发预览](installation-linux.md#cpu-识别与-arl-开发预览)，尚未完成实机验收 |
-| 普通 HA 设备控制 | 完成家庭接入和控制范围配置即可 | 完成家庭接入和控制范围配置即可 |
+| 米家设备控制 | 完成家庭接入和控制范围配置即可 | 完成家庭接入和控制范围配置即可 |
 
 摄像头画面正常，不表示 Friday 已具备识别环境；识别可见，也不表示规则已允许执行。Intel Mac 如没有匹配的 SDK 发行包，同样不能使用 arm64 包替代。
 
@@ -30,7 +30,7 @@
 
 在米家或摄像头官方应用确认：目标属于自己的账号、设备在线、镜头已由你主动打开、画面能播放。记下目标名称供本机选择，不将设备标识或家庭画面放进公开仓库。
 
-HA 的 Xiaomi Home 登录与 Miloco 的小米绑定各自保存授权，一边完成不能代替另一边。普通本地手势不要求先购买云端模型服务。
+已有 Miloco 账号绑定可复用，摄像头的型号、权限和视频连接须分别核对。普通本地手势不要求先购买云端模型服务。
 
 ## 2. 准备 Miloco 的插件宿主
 
@@ -96,8 +96,8 @@ openclaw gateway status
 先阅读[固定版本平台选择入口](https://github.com/XiaoMi/xiaomi-miloco/blob/v2026.10.16/scripts/install-guide.md)，确认选择 OpenClaw 路线。下载该版本官方安装器，在 Friday 源码根目录通过 Friday 安装入口执行它。Linux 需要运行 systemd 用户服务：
 
 ```sh
-curl -fLsS https://github.com/XiaoMi/xiaomi-miloco/releases/download/v2026.10.16/install.sh -o /tmp/friday-install-miloco.sh
-./scripts/install-miloco.sh /tmp/friday-install-miloco.sh --agent-prepare
+python3 scripts/setup-dependencies.py prepare
+./scripts/install-miloco.sh data/deployment/miloco/v2026.10.16/install.sh --agent-platform=openclaw --agent-prepare
 ```
 
 **应看到：**环境准备、核心包和服务状态结果，或明确的失败步骤。安装器可能准备自己的 Python 和依赖，这不需要把 Friday 的 Python 3.12 替换掉。系统出现本地网络权限提示时，按自己要使用的本地设备功能选择。
@@ -107,7 +107,7 @@ curl -fLsS https://github.com/XiaoMi/xiaomi-miloco/releases/download/v2026.10.16
 账号绑定后，按同版本平台指南完成剩余安装：
 
 ```sh
-./scripts/install-miloco.sh /tmp/friday-install-miloco.sh --agent-finish
+./scripts/install-miloco.sh data/deployment/miloco/v2026.10.16/install.sh --agent-platform=openclaw --agent-finish
 openclaw gateway restart
 miloco-cli service status
 miloco-cli device list
@@ -175,7 +175,7 @@ xcrun --find clang
 | 本机查看和控制配置 | 私有密钥、页面 origin、查看地址和端口，文件权限受限 |
 | 一致的运行目录 | 安装、构建、模型、私有配置、主进程与 worker 读取同一目录 |
 | 后台启动 | 所选入口启用 supervisor、真实家庭来源和识别策略，并恢复已保存的暂停状态 |
-| 设备控制范围 | 与自己的 HA 实例和选定设备绑定；不因打开摄像头自动扩大 |
+| 设备控制范围 | 与自己的米家来源和选定设备绑定；不因打开摄像头自动扩大 |
 
 使用部署版本提供的正式注册、启动入口。没有这些入口或匹配组件时，先停在准备阶段，把缺项交给部署维护者；不要复制别人的私有 JSON 或猜测设备属性。基础 CLI 没有一个“安装全部识别环境”的通用开关，手册也不会把某台电脑的私有修复脚本当作公开安装器。
 
@@ -207,4 +207,4 @@ xcrun --find clang
 
 关掉 Codex 或浏览器，Miloco 仍会在后台续期和重试。电脑需要开机，Miloco 服务需要保持运行。新摄像头沿用所属账号的授权。
 
-临时断网后可等待自动重试。出现「Miloco 摄像头需要重新登录」时，打开自己的 Miloco 页面，使用原米家账号重新绑定，把授权码只填回 Miloco。Mac 可在系统设置中允许本机通知，Linux 桌面使用系统通知。无桌面 Linux 可以配置 Home Assistant 的持久通知；也可以远程打开 Miloco 页面查看账号状态。具体安装和提醒配置见 [Friday 部署说明](https://github.com/Geeprox/Friday/blob/main/docs/deployment.md)。
+临时断网后可等待自动重试。出现「Miloco 摄像头需要重新登录」时，打开自己的 Miloco 页面，使用原米家账号重新绑定，把授权码只填回 Miloco。Mac 可在系统设置中允许本机通知，Linux 桌面使用系统通知。无桌面 Linux 可在 Miloco 页面查看账号状态。具体安装和提醒配置见 [Friday 部署说明](https://github.com/Geeprox/Friday/blob/main/docs/deployment.md)。

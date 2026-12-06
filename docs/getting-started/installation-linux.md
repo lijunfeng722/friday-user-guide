@@ -1,21 +1,6 @@
 # Linux 从零准备
 
-**本章目的：**在 Linux 桌面或服务器上安装并启动 Friday。需要在这台 Linux 新建 HA 时，再安装 Docker Engine 和 Compose，为下一章提供容器主机。
-
-## 为什么需要这些工具
-
-| 组件 | 本章用它做什么 | 你为什么需要 |
-| --- | --- | --- |
-| Git、下载工具 | 获取源码、安装器和依赖 | 从空环境取得需要的软件 |
-| uv、Python | 创建 Friday 的独立运行环境 | 按项目要求运行 Web，不依赖系统 Python 恰好符合版本 |
-| Docker Engine、Compose | 直接在 Linux 运行 HA 容器 | 仅在这台主机新建 HA 时使用 |
-| SSH 转发 | 在另一台电脑的浏览器访问本机监听的服务 | 无桌面或远程部署时，打开 Friday 和 HA 的页面 |
-
-Linux 可以直接运行 Docker Engine，无需再为 HA 额外创建一层 Mac 式虚拟机。**完成标志：**本机浏览器或 SSH 转发后的浏览器能打开 Friday 示例；选择新建 HA 时，Docker 服务端也可用。
-
-**适用范围：**命令示例针对 Ubuntu 22.04 / 24.04 / 26.04、Debian 12 / 13 的 64 位系统。其他发行版按其包管理器和 Docker 官方平台说明准备同等工具。Apple Vision 仍只适用于 macOS；配套开发预览提供 ONNX CPU 替代，但尚未完成全功能实机验收，详见[摄像头平台范围](installation-camera.md#先确认平台与目标)。
-
-**可以跳过什么：**已有可用 HA 时，跳过 Docker 安装；已有 Friday 时直接进入[家庭接入](installation-home-assistant.md)或[日常使用](quick-start.md)。
+在 Linux 主机上安装 Git、uv 和 Python 后，可运行 Friday 并打开示例。源码模式可直接运行。容器部署另需 Docker Engine 和 Compose。命令示例适用于 Ubuntu 和 Debian 的 64 位系统。
 
 ## 1. 打开终端，确认系统
 
@@ -64,12 +49,11 @@ nano 保存按 Control+O、回车，退出按 Control+X。
 mkdir -p "$HOME/friday-home"
 git clone https://github.com/Geeprox/Friday.git "$HOME/friday-home/Friday"
 cd "$HOME/friday-home/Friday"
-git switch --detach b069e20584e4d68f4a7fb9b3731a2f35fc87d29e
 UV_PYTHON=3.12 ./scripts/install-home.sh
 ./bin/home doctor
 ```
 
-**应看到：**基础依赖安装成功，doctor 的基础模式为 `simulator`。选定提交产生的 `detached HEAD` 是版本定位提示。已有目录时先看[安装人员维护参考](../maintenance/installation-maintenance.md)，不覆盖原数据。
+**应看到：**基础依赖安装成功，doctor 的基础模式为 `simulator`。已有目录时先看[安装人员维护参考](../maintenance/installation-maintenance.md)，不覆盖原数据。
 
 启动：
 
@@ -84,16 +68,16 @@ UV_PYTHON=3.12 ./scripts/install-home.sh
 Friday 默认只监听 Linux 主机自己的 `127.0.0.1`。已有 SSH 连接时，可在你的浏览器电脑另开终端建立转发：
 
 ```sh
-ssh -N -L 8740:127.0.0.1:8740 -L 8123:127.0.0.1:8123 user@192.0.2.10
+ssh -N -L 8740:127.0.0.1:8740 user@192.0.2.10
 ```
 
-将 `user@192.0.2.10` 换成自己的 SSH 用户和 Linux 主机地址；这是文档示例地址。保持转发终端运行，再在浏览器电脑打开 `http://127.0.0.1:8740/`。8123 的转发供稍后的 HA 使用。
+将 `user@192.0.2.10` 换成自己的 SSH 用户和 Linux 主机地址；这是文档示例地址。保持转发终端运行，再在浏览器电脑打开 `http://127.0.0.1:8740/`。
 
 **应看到：**与 Linux 本机相同的 Friday 页面。正式账号连接使用默认端口，以便和当前版本的本机回调一致。直接把 Linux 的内网 IP 拼到 8740 后面，不能替代这个转发。
 
-## 6. 需要新 HA 时，安装 Docker Engine
+## 6. 使用容器部署时准备 Docker Engine
 
-已有可用 HA 可跳过本节，直接进入[HA 与小米接入](installation-home-assistant.md)。已有 Docker 时先运行 `sudo docker info` 和 `sudo docker compose version`，两项成功即可复用。
+源码部署可直接进入[通过 Miloco 接入米家设备](installation-home-assistant.md)。已有 Docker 时先运行 `sudo docker info` 和 `sudo docker compose version`，两项成功即可复用。
 
 全新 Ubuntu / Debian 按下面步骤添加 Docker 官方软件源。先准备保存签名密钥的目录：
 
@@ -146,7 +130,7 @@ sudo docker compose version
 | 依赖下载失败 | 检查网络、时间、证书与包源；保留报错，不把软件源错误当成账号错误 |
 | 想在 Linux 执行原生手势编译 | 不运行 Apple Vision 编译；候选版本使用 ONNX CPU，见[摄像头平台范围](installation-camera.md#先确认平台与目标) |
 
-**完成标准：**示例页面可打开；需要新 HA 时 Docker Engine、Compose 也已就绪。继续[安装 HA 与小米接入](installation-home-assistant.md)。
+**完成标准：**示例页面可打开；容器部署额外核对 Docker Engine 和 Compose 已就绪。继续[通过 Miloco 接入米家设备](installation-home-assistant.md)。
 
 ## CPU 识别与 ARL 开发预览
 
